@@ -205,14 +205,19 @@ public final class Instances {
             }
         }
         final Process proc = builder.start();
-        final Thread thread = new Thread(
-            new VerboseRunnable(new Tail(proc))
-        );
-        thread.setDaemon(true);
-        thread.start();
-        this.waitFor(socket, config.port());
-        if (this.clean) {
-            this.configure(config, dist, socket);
+        try {
+            final Thread thread = new Thread(
+                new VerboseRunnable(new Tail(proc))
+            );
+            thread.setDaemon(true);
+            thread.start();
+            this.waitFor(socket, config.port());
+            if (this.clean) {
+                this.configure(config, dist, socket);
+            }
+        } catch (final IOException | RuntimeException ex) {
+            proc.destroy();
+            throw ex;
         }
         return proc;
     }
